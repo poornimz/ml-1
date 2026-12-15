@@ -1,161 +1,40 @@
-# End-to-end-Machine-Learning-Project-with-MLflow
-
-
-## Workflows
-
-1. Update config.yaml
-2. Update schema.yaml
-3. Update params.yaml
-4. Update the entity
-5. Update the configuration manager in src config
-6. Update the components
-7. Update the pipeline 
-8. Update the main.py
-9. Update the app.py
-
-
-
-# How to run?
-### STEPS:
-
-Clone the repository
-
-```bash
-https://github.com/entbappy/End-to-end-Machine-Learning-Project-with-MLflow
-```
-### STEP 01- Create a conda environment after opening the repository
-
-```bash
-conda create -n mlproj python=3.8 -y
-```
-
-```bash
-conda activate mlproj
-```
-
-
-### STEP 02- install the requirements
-```bash
-pip install -r requirements.txt
-```
-
-
-```bash
-# Finally run the following command
-python app.py
-```
-
-Now,
-```bash
-open up you local host and port
-```
-
-
-
-## MLflow
-
-[Documentation](https://mlflow.org/docs/latest/index.html)
-
-
-##### cmd
-- mlflow ui
-
-MLflow.mlflow \
-
-MLFLOW_TRACKING_PASSWORD=6824692c47a369aa6f9eac5b10041d5c8edbcef0 \
-python script.py
-
-Run this to export as env variables:
-
-
-
-export MLFLOW_TRACKING_PASSWORD=6824692c47a369aa6f9eac5b10041d5c8edbcef0
-
-```
-
-
-
-# AWS-CICD-Deployment-with-Github-Actions
-
-## 1. Login to AWS console.
-
-## 2. Create IAM user for deployment
-
-	#with specific access
-
-	1. EC2 access : It is virtual machine
-
-	2. ECR: Elastic Container registry to save your docker image in aws
-
-
-	#Description: About the deployment
-
-	1. Build docker image of the source code
-
-	2. Push your docker image to ECR
-
-	3. Launch Your EC2 
-
-	4. Pull Your image from ECR in EC2
-
-	5. Lauch your docker image in EC2
-
-	#Policy:
-
-	1. AmazonEC2ContainerRegistryFullAccess
-
-	2. AmazonEC2FullAccess
-
-	
-## 3. Create ECR repo to store/save docker image
-    - Save the URI: 566373416292.dkr.ecr.ap-south-1.amazonaws.com/mlproj
-
-	
-## 4. Create EC2 machine (Ubuntu) 
-
-## 5. Open EC2 and Install docker in EC2 Machine:
-	
-	
-	#optinal
-
-	sudo apt-get update -y
-
-	sudo apt-get upgrade
-	
-	#required
-
-	curl -fsSL https://get.docker.com -o get-docker.sh
-
-	sudo sh get-docker.sh
-
-	sudo usermod -aG docker ubuntu
-
-	newgrp docker
-	
-# 6. Configure EC2 as self-hosted runner:
-    setting>actions>runner>new self hosted runner> choose os> then run command one by one
-
-
-# 7. Setup github secrets:
-
-    AWS_ACCESS_KEY_ID=
-
-    AWS_SECRET_ACCESS_KEY=
-
-    AWS_REGION = us-east-1
-
-    AWS_ECR_LOGIN_URI = demo>>  566373416292.dkr.ecr.ap-south-1.amazonaws.com
-
-    ECR_REPOSITORY_NAME = simple-app
-
-
-
-
-## About MLflow 
-MLflow
-
- - Its Production Grade
- - Trace all of your expriements
- - Logging & tagging your model
-
-
+# End-to-End Machine Learning Project with MLflow (Wine Quality Prediction)
+
+An end-to-end Machine Learning web application that predicts red wine quality from 11 physicochemical features using an ElasticNet regression pipeline, tracked with **MLflow** and served via a **Flask** frontend deployed on **Render** (with optional Docker + AWS EC2/ECR CI/CD support).
+
+---
+
+## Project Architecture & Workflow
+
+1. **Data Ingestion** — Downloads and extracts the wine quality dataset into `artifacts/data_ingestion/`.
+2. **Data Validation** — Validates dataset columns and data types against `schema.yaml`.
+3. **Data Transformation** — Splits the dataset into `train.csv` and `test.csv` (75/25 split).
+4. **Model Trainer** — Trains an `ElasticNet` model (`params.yaml`) and saves `artifacts/model_trainer/model.joblib`.
+5. **Model Evaluation** — Computes `RMSE`, `MAE`, and `R2` metrics, saves `metrics.json`, and logs runs/artifacts with **MLflow**.
+6. **Web Application (Frontend + Backend)** — Flask app (`app.py`) serving HTML/CSS/Bootstrap templates (`templates/index.html`, `templates/results.html`) for real-time predictions.
+
+---
+
+## Project Structure
+
+```text
+├── .github/workflows/main.yaml      # GitHub Actions CI/CD pipeline (AWS)
+├── artifacts/                       # Generated pipeline outputs & trained model
+├── config/config.yaml               # Pipeline paths & data source config
+├── research/                        # Jupyter notebooks for stage prototyping
+├── src/mlProject/
+│   ├── components/                  # Data ingestion, validation, transformation, training, evaluation
+│   ├── config/                      # ConfigurationManager
+│   ├── constants/                   # Config, params, and schema file paths
+│   ├── entity/                      # Frozen dataclasses for stage configs
+│   ├── pipeline/                    # Training stage pipelines & PredictionPipeline
+│   └── utils/                       # Common utilities (YAML, JSON, directories)
+├── static/                          # CSS, JS, and image assets for the frontend
+├── templates/                       # Flask HTML templates (index.html, results.html)
+├── app.py                           # Flask web application
+├── main.py                          # Executes all 5 training & evaluation stages
+├── params.yaml                      # Model hyperparameters (alpha, l1_ratio)
+├── schema.yaml                      # Dataset schema definition
+├── requirements.txt                 # Python dependencies
+├── setup.py                         # Local package setup (mlProject)
+└── Dockerfile                       # Container configuration
